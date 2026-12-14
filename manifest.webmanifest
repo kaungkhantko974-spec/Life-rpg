@@ -1,0 +1,19 @@
+{
+  "name": "LIFE RPG — Real Life Simulator",
+  "short_name": "LIFE RPG",
+  "description": "Build yourself. Level up your life.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15191d",
+  "theme_color": "#15191d",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

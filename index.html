@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15191d">
+  <meta name="description" content="LIFE RPG — build yourself, level up your life.">
+  <title>LIFE RPG</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#15191d;--panel:#232a30;--panel2:#2c343b;--gold:#c6a46a;--cream:#f1ebdd;--muted:#aeb6bc;--line:#3b444b;--green:#83b89a;--red:#d58b83}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:15px system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;padding-bottom:82px}
+    button,input,select{font:inherit}button{cursor:pointer}
+    .wrap{max-width:720px;margin:auto;padding:18px 16px 28px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .eyebrow{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800}
+    h1{font-size:26px;letter-spacing:1px;margin:3px 0}.sub{font-size:12px;color:var(--muted)}
+    .btn{border:1px solid var(--line);background:var(--panel2);color:var(--cream);border-radius:12px;padding:10px 12px}
+    .goldbtn{background:var(--gold);color:#171717;border:0;font-weight:800}
+    .card{background:var(--panel);border:1px solid #303940;border-radius:18px;padding:16px;margin:12px 0}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}.rowstart{display:flex;align-items:center;gap:10px}
+    .rank{font-size:32px;color:var(--gold);font-weight:900;line-height:1.1}.level{font-size:13px;color:var(--muted);margin-top:5px}
+    .xpbar{height:9px;background:#41494f;border-radius:99px;overflow:hidden;margin:9px 0 5px}.xpfill{height:100%;background:linear-gradient(90deg,#9b7846,var(--gold));width:0;transition:width .25s}
+    .small{font-size:11px;color:var(--muted)}.section-title{font-size:13px;letter-spacing:1px;color:var(--gold);font-weight:800;margin:20px 2px 8px}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:var(--panel);border-radius:14px;padding:13px;border:1px solid #303940}.stat b{display:block;font-size:18px;margin-top:4px}
+    .quest{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.quest:last-child{border:0}
+    .quest input[type=checkbox]{width:21px;height:21px;accent-color:var(--gold);flex-shrink:0}.quest-main{flex:1;min-width:0}.quest-title{font-weight:700}.quest-sub{font-size:11px;color:var(--muted);margin-top:3px}.reward{font-size:12px;color:var(--gold);font-weight:800;white-space:nowrap}
+    .done .quest-title{text-decoration:line-through;color:var(--muted)}
+    .tabs{position:fixed;bottom:0;left:0;right:0;background:#1b2025;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom));z-index:5}
+    .tabs button{flex:1;max-width:180px;background:none;border:0;color:var(--muted);padding:7px 2px;font-size:11px}.tabs button.active{color:var(--gold);font-weight:800}.tabs span{display:block;font-size:18px;margin-bottom:2px}
+    .panel{display:none}.panel.active{display:block}
+    .field{width:100%;background:#171d22;border:1px solid var(--line);border-radius:11px;color:var(--cream);padding:12px;margin:5px 0 10px}
+    label{display:block;color:var(--muted);font-size:12px;margin-top:8px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+    .pill{font-size:10px;padding:4px 8px;border-radius:99px;background:#3a3328;color:var(--gold)}
+    .empty{color:var(--muted);font-size:13px;padding:14px 0}
+    .notice{font-size:11px;line-height:1.5;color:var(--muted);margin-top:14px}
+    .hidden{display:none!important}
+    @media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="eyebrow">REAL LIFE · REAL PROGRESS</div><h1>LIFE RPG</h1><div class="sub" id="tagline">Build yourself. Level up your life.</div></div>
+    <button class="btn" id="langBtn" aria-label="Change language">EN / မြန်မာ</button>
+  </header>
+
+  <main>
+    <section id="overview" class="panel active">
+      <div class="card">
+        <div class="row">
+          <div><div class="small" data-i18n="rank">CURRENT RANK</div><div class="rank" id="rank">F RANK</div><div class="level" id="level">Level 1 · Beginner</div></div>
+          <div style="text-align:right"><div class="small" data-i18n="totalxp">TOTAL XP</div><div class="rank" id="xpTotal">0</div></div>
+        </div>
+        <div class="row" style="margin-top:18px"><span class="small" data-i18n="nextlevel">PROGRESS TO NEXT LEVEL</span><b class="small" id="xpProgress">0 / 100 XP</b></div>
+        <div class="xpbar"><div class="xpfill" id="xpFill"></div></div>
+        <div class="small" id="xpRemaining">100 XP to next level</div>
+      </div>
+      <div class="section-title" data-i18n="lifeareas">LIFE CATEGORIES</div>
+      <div class="stats">
+        <div class="stat"><span class="small">🏃 PHYSICAL</span><b id="physicalStat">Level 1</b></div>
+        <div class="stat"><span class="small">🧠 INTELLECT</span><b id="intellectStat">Level 1</b></div>
+        <div class="stat"><span class="small">🎯 DISCIPLINE</span><b id="disciplineStat">Level 1</b></div>
+        <div class="stat"><span class="small">💼 CAREER</span><b id="careerStat">Level 1</b></div>
+      </div>
+      <div class="section-title" data-i18n="today">TODAY'S QUESTS</div>
+      <div class="card" id="dashboardQuests"></div>
+      <div class="notice" data-i18n="localnote">Your data stays on this device. Export a backup regularly so you can restore it if you change phones.</div>
+    </section>
+
+    <section id="quests" class="panel">
+      <div class="section-title" data-i18n="quests">DAILY QUESTS</div>
+      <div class="card" id="questList"></div>
+      <div class="card">
+        <div style="font-weight:800" data-i18n="addquest">ADD A QUEST</div>
+        <label data-i18n="questname">Task name</label><input id="newQuest" class="field" maxlength="80" placeholder="e.g. Walk for 30 minutes">
+        <div class="formgrid">
+          <div><label data-i18n="reward">XP reward</label><select id="questXP" class="field"><option value="5">5 XP · Small</option><option value="15" selected>15 XP · Medium</option><option value="30">30 XP · Major</option></select></div>
+          <div><label data-i18n="category">Category</label><select id="questCategory" class="field"><option value="discipline">Discipline</option><option value="physical">Physical</option><option value="intellect">Intellect</option><option value="career">Career</option></select></div>
+        </div>
+        <button class="btn goldbtn" id="addQuest" style="width:100%" data-i18n="add">＋ Add Quest</button>
+      </div>
+    </section>
+
+    <section id="goals" class="panel">
+      <div class="section-title" data-i18n="goals">GOALS & MILESTONES</div>
+      <div class="card" id="goalList"></div>
+      <div class="card">
+        <b data-i18n="addgoal">ADD A GOAL</b>
+        <label data-i18n="goalname">Goal name</label><input id="newGoal" class="field" maxlength="100" placeholder="e.g. Build a 3-month emergency fund">
+        <button class="btn goldbtn" id="addGoal" style="width:100%" data-i18n="addgoalbtn">＋ Add Goal</button>
+      </div>
+    </section>
+
+    <section id="finance" class="panel">
+      <div class="section-title" data-i18n="finance">PERSONAL FINANCE · MMK</div>
+      <div class="stats">
+        <div class="stat"><span class="small" data-i18n="income">INCOME</span><b id="incomeTotal">0 Ks</b></div>
+        <div class="stat"><span class="small" data-i18n="expenses">EXPENSES</span><b id="expenseTotal">0 Ks</b></div>
+        <div class="stat"><span class="small" data-i18n="balance">NET CASH FLOW</span><b id="cashFlow">0 Ks</b></div>
+        <div class="stat"><span class="small" data-i18n="entries">ENTRIES</span><b id="entryCount">0</b></div>
+      </div>
+      <div class="card">
+        <b data-i18n="addtransaction">ADD TRANSACTION</b>
+        <label data-i18n="description">Description</label><input id="txDescription" class="field" maxlength="80" placeholder="Salary, food, transport...">
+        <div class="formgrid">
+          <div><label data-i18n="type">Type</label><select id="txType" class="field"><option value="income">Income</option><option value="expense">Expense</option></select></div>
+          <div><label data-i18n="amount">Amount (MMK)</label><input id="txAmount" class="field" type="number" min="1" step="1" inputmode="numeric" placeholder="50000"></div>
+        </div>
+        <button class="btn goldbtn" id="addTx" style="width:100%" data-i18n="save">Save Transaction</button>
+      </div>
+      <div class="card"><b data-i18n="history">TRANSACTION HISTORY</b><div id="txList"></div></div>
+      <div class="notice" data-i18n="financenote">This is a simple cash-flow log, not a bank connection or accounting system. Record each transaction accurately.</div>
+    </section>
+
+    <section id="settings" class="panel">
+      <div class="section-title" data-i18n="settings">SETTINGS & BACKUP</div>
+      <div class="card">
+        <b data-i18n="backup">LOCAL DATA BACKUP</b>
+        <p class="small" data-i18n="backupdesc">Export your data as a JSON file. Keep a copy somewhere safe.</p>
+        <button class="btn goldbtn" id="exportBtn" style="width:100%" data-i18n="export">Export Backup</button>
+        <label data-i18n="restore">Restore from backup file</label><input class="field" id="importFile" type="file" accept="application/json">
+        <button class="btn" id="importBtn" style="width:100%" data-i18n="import">Restore Backup</button>
+      </div>
+      <div class="card">
+        <b data-i18n="about">ABOUT THIS VERSION</b>
+        <p class="small">LIFE RPG PWA · MVP 0.1.0<br>Offline-first · MMK · English + Myanmar</p>
+        <p class="notice" data-i18n="aboutnote">Data is stored in this browser on this phone. Clearing browser storage or uninstalling/resetting the browser may erase it. Export backups regularly.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs">
+  <button class="active" data-tab="overview"><span>⌂</span><i data-i18n="navhome">Home</i></button>
+  <button data-tab="quests"><span>✓</span><i data-i18n="navquests">Quests</i></button>
+  <button data-tab="goals"><span>⚑</span><i data-i18n="navgoals">Goals</i></button>
+  <button data-tab="finance"><span>▤</span><i data-i18n="navfinance">Money</i></button>
+  <button data-tab="settings"><span>⚙</span><i data-i18n="navsettings">Settings</i></button>
+</nav>
+
+<script>
+const KEY='life-rpg-pwa-v1';
+const today=()=>new Date().toISOString().slice(0,10);
+const seed=()=>({lang:'en',quests:[
+ {id:1,title:'Walk 10,000 steps',subtitle:'ခြေလှမ်း ၁၀,၀၀၀ ပြည့်အောင် လျှောက်ပါ',xp:30,category:'physical',done:false,date:today()},
+ {id:2,title:'Read for 20 minutes',subtitle:'မိနစ် ၂၀ စာဖတ်ပါ',xp:20,category:'intellect',done:false,date:today()},
+ {id:3,title:'Complete your main task',subtitle:'ဒီနေ့ အရေးကြီးဆုံးအလုပ်ကို ပြီးမြောက်ပါ',xp:25,category:'discipline',done:false,date:today()}
+],goals:[],transactions:[],xpEvents:[]});
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function totalXP(){return state.xpEvents.reduce((n,e)=>n+e.xp,0)}
+function levelFor(xp){return Math.floor(Math.sqrt(xp/100))+1}
+function xpAt(level){return 100*(level-1)*(level-1)}
+function rankFor(level){return level>=50?'S':level>=35?'A':level>=25?'B':level>=17?'C':level>=10?'D':level>=5?'E':'F'}
+function fmt(n){return new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(n)+' Ks'}
+const tr={
+ en:{rank:'CURRENT RANK',totalxp:'TOTAL XP',nextlevel:'PROGRESS TO NEXT LEVEL',lifeareas:'LIFE CATEGORIES',today:"TODAY'S QUESTS",localnote:'Your data stays on this device. Export a backup regularly so you can restore it if you change phones.',quests:'DAILY QUESTS',addquest:'ADD A QUEST',questname:'Task name',reward:'XP reward',category:'Category',add:'＋ Add Quest',goals:'GOALS & MILESTONES',addgoal:'ADD A GOAL',goalname:'Goal name',addgoalbtn:'＋ Add Goal',finance:'PERSONAL FINANCE · MMK',income:'INCOME',expenses:'EXPENSES',balance:'NET CASH FLOW',entries:'ENTRIES',addtransaction:'ADD TRANSACTION',description:'Description',type:'Type',amount:'Amount (MMK)',save:'Save Transaction',history:'TRANSACTION HISTORY',financenote:'This is a simple cash-flow log, not a bank connection or accounting system. Record each transaction accurately.',settings:'SETTINGS & BACKUP',backup:'LOCAL DATA BACKUP',backupdesc:'Export your data as a JSON file. Keep a copy somewhere safe.',export:'Export Backup',restore:'Restore from backup file',import:'Restore Backup',about:'ABOUT THIS VERSION',aboutnote:'Data is stored in this browser on this phone. Clearing browser storage or uninstalling/resetting the browser may erase it. Export backups regularly.',navhome:'Home',navquests:'Quests',navgoals:'Goals',navfinance:'Money',navsettings:'Settings',empty:'Nothing here yet.',beginner:'Beginner',completed:'Completed',markdone:'Complete',goalDone:'Mark achieved',goalAchieved:'Achieved',incomeOpt:'Income',expenseOpt:'Expense',xpTo:'XP to next level'},
+ my:{rank:'လက်ရှိ Rank',totalxp:'စုစုပေါင်း XP',nextlevel:'နောက် Level တက်ရန်',lifeareas:'ဘဝကဏ္ဍများ',today:'ယနေ့ Quest များ',localnote:'သင့် Data များကို ဒီဖုန်းထဲတွင်သာ သိမ်းထားသည်။ ဖုန်းပြောင်းမည်ဆိုပါက Backup ထုတ်ထားပါ။',quests:'နေ့စဉ် Quest များ',addquest:'Quest အသစ်ထည့်ရန်',questname:'လုပ်ဆောင်ရမည့်အလုပ်',reward:'ရရှိမည့် XP',category:'ကဏ္ဍ',add:'＋ Quest ထည့်မည်',goals:'ရည်မှန်းချက်များ',addgoal:'Goal အသစ်ထည့်ရန်',goalname:'ရည်မှန်းချက်အမည်',addgoalbtn:'＋ Goal ထည့်မည်',finance:'ကိုယ်ပိုင်ငွေကြေး · MMK',income:'ဝင်ငွေ',expenses:'ထွက်ငွေ',balance:'လက်ကျန်ငွေစီးဆင်းမှု',entries:'မှတ်တမ်း',addtransaction:'ငွေစာရင်းအသစ်',description:'အကြောင်းအရာ',type:'အမျိုးအစား',amount:'ပမာဏ (ကျပ်)',save:'စာရင်းသိမ်းမည်',history:'ငွေစာရင်းမှတ်တမ်း',financenote:'ဤစနစ်သည် ကိုယ်တိုင်ဖြည့်သွင်းရသော ငွေဝင်ငွေထွက်မှတ်တမ်းသာဖြစ်သည်။ ဘဏ်နှင့် ချိတ်ဆက်ထားခြင်းမရှိပါ။',settings:'ဆက်တင်နှင့် Backup',backup:'ဖုန်းထဲရှိ Data Backup',backupdesc:'JSON ဖိုင်အဖြစ် Backup ထုတ်ပြီး လုံခြုံသောနေရာတွင် သိမ်းပါ။',export:'Backup ထုတ်မည်',restore:'Backup ဖိုင်မှ ပြန်ယူရန်',import:'Backup ပြန်သွင်းမည်',about:'ဤ Version အကြောင်း',aboutnote:'Data များကို ဤဖုန်းရှိ Browser ထဲတွင် သိမ်းထားသည်။ Browser Data ဖျက်ခြင်း၊ Reset လုပ်ခြင်းတို့ကြောင့် ပျောက်နိုင်သည်။ ပုံမှန် Backup ထုတ်ပါ။',navhome:'ပင်မ',navquests:'Quest',navgoals:'Goal',navfinance:'ငွေကြေး',navsettings:'ဆက်တင်',empty:'မှတ်တမ်းမရှိသေးပါ။',beginner:'စတင်သူ',completed:'ပြီးမြောက်',markdone:'ပြီးမြောက်ရန်',goalDone:'အောင်မြင်ကြောင်းမှတ်ရန်',goalAchieved:'အောင်မြင်ပြီး',incomeOpt:'ဝင်ငွေ',expenseOpt:'ထွက်ငွေ',xpTo:'XP လိုအပ်သည်'}
+};
+function t(k){return (tr[state.lang]||tr.en)[k]||k}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function questHtml(q){return `<div class="quest ${q.done?'done':''}"><input type="checkbox" data-complete="${q.id}" ${q.done?'checked disabled':''} aria-label="Complete quest"><div class="quest-main"><div class="quest-title">${safe(q.title)}</div><div class="quest-sub">${safe(q.subtitle||q.category||'')}</div></div><div class="reward">+${q.xp} XP</div></div>`}
+function render(){
+ const xp=totalXP(),lv=levelFor(xp),start=xpAt(lv),end=xpAt(lv+1),progress=Math.max(0,Math.min(100,(xp-start)/(end-start)*100));
+ document.getElementById('rank').textContent=rankFor(lv)+' RANK';document.getElementById('level').textContent=`Level ${lv} · ${lv<5?'Beginner':lv<10?'Novice':lv<17?'Apprentice':lv<25?'Intermediate':lv<35?'Advanced':lv<50?'Elite':'Legend'}`;
+ document.getElementById('xpTotal').textContent=xp;document.getElementById('xpProgress').textContent=`${xp-start} / ${end-start} XP`;document.getElementById('xpFill').style.width=progress+'%';document.getElementById('xpRemaining').textContent=`${end-xp} ${t('xpTo')}`;
+ ['physical','intellect','discipline','career'].forEach(cat=>{let n=state.xpEvents.filter(e=>e.category===cat).reduce((a,e)=>a+e.xp,0);document.getElementById(cat+'Stat').textContent='Level '+levelFor(n)});
+ let qs=state.quests.filter(q=>q.date===today());document.getElementById('dashboardQuests').innerHTML=qs.length?qs.map(questHtml).join(''):`<div class="empty">${t('empty')}</div>`;
+ document.getElementById('questList').innerHTML=state.quests.map(questHtml).join('')||`<div class="empty">${t('empty')}</div>`;
+ document.getElementById('goalList').innerHTML=state.goals.map(g=>`<div class="listitem row"><div><b>${safe(g.title)}</b><div class="small">${g.done?t('goalAchieved'):'In progress'}</div></div>${g.done?'<span class="pill">✓</span>':`<button class="btn" data-goal="${g.id}">${t('goalDone')}</button>`}</div>`).join('')||`<div class="empty">${t('empty')}</div>`;
+ const inc=state.transactions.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),out=state.transactions.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0);
+ document.getElementById('incomeTotal').textContent=fmt(inc);document.getElementById('expenseTotal').textContent=fmt(out);document.getElementById('cashFlow').textContent=fmt(inc-out);document.getElementById('entryCount').textContent=state.transactions.length;
+ document.getElementById('txList').innerHTML=state.transactions.slice().reverse().map(x=>`<div class="listitem row"><div><b>${safe(x.description)}</b><div class="small">${safe(x.date)}</div></div><b style="color:${x.type==='income'?'var(--green)':'var(--red)'}">${x.type==='income'?'+':'−'}${fmt(x.amount)}</b></div>`).join('')||`<div class="empty">${t('empty')}</div>`;
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+ document.getElementById('langBtn').textContent=state.lang==='en'?'EN / မြန်မာ':'မြန်မာ / EN';
+ document.documentElement.lang=state.lang==='my'?'my':'en';
+}
+document.addEventListener('change',e=>{if(e.target.matches('[data-complete]')){const q=state.quests.find(x=>x.id===Number(e.target.dataset.complete));if(q&&!q.done){q.done=true;q.completedAt=Date.now();state.xpEvents.push({id:'quest-'+q.id,xp:q.xp,category:q.category,at:Date.now()});save()}}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goal]');if(g){const goal=state.goals.find(x=>x.id===Number(g.dataset.goal));if(goal&&!goal.done){goal.done=true;state.xpEvents.push({id:'goal-'+goal.id,xp:50,category:'career',at:Date.now()});save()}}});
+document.getElementById('addQuest').onclick=()=>{let title=document.getElementById('newQuest').value.trim();if(!title)return alert('Enter a quest name.');state.quests.push({id:Date.now(),title,subtitle:'',xp:Number(document.getElementById('questXP').value),category:document.getElementById('questCategory').value,done:false,date:today()});document.getElementById('newQuest').value='';save()};
+document.getElementById('addGoal').onclick=()=>{let title=document.getElementById('newGoal').value.trim();if(!title)return alert('Enter a goal name.');state.goals.push({id:Date.now(),title,done:false});document.getElementById('newGoal').value='';save()};
+document.getElementById('addTx').onclick=()=>{let description=document.getElementById('txDescription').value.trim(),amount=Number(document.getElementById('txAmount').value),type=document.getElementById('txType').value;if(!description||!Number.isSafeInteger(amount)||amount<=0)return alert('Enter a description and a valid whole MMK amount.');state.transactions.push({id:Date.now(),description,amount,type,date:today()});document.getElementById('txDescription').value='';document.getElementById('txAmount').value='';save()};
+document.getElementById('langBtn').onclick=()=>{state.lang=state.lang==='en'?'my':'en';save()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(b.dataset.tab).classList.add('active');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));window.scrollTo(0,0)});
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='life-rpg-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url)};
+document.getElementById('importBtn').onclick=async()=>{const file=document.getElementById('importFile').files[0];if(!file)return alert('Choose a backup JSON file first.');try{const parsed=JSON.parse(await file.text());if(!parsed||!Array.isArray(parsed.quests)||!Array.isArray(parsed.xpEvents)||!Array.isArray(parsed.transactions)||!Array.isArray(parsed.goals))throw Error('Invalid backup');if(!confirm('Restore this backup? Current app data will be replaced.'))return;state=parsed;save();alert('Backup restored.')}catch(e){alert('Could not restore this backup file.')}};
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+render();
+</script>
+</body>
+</html>
